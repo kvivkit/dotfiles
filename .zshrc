@@ -83,7 +83,8 @@ case "$OSTYPE" in
 
   linux*)
     # Настройки только для Linux
-    export EDITOR='vim'
+    export EDITOR=nvim
+    export VISUAL=nvim
     
     alias ls='ls --color=auto'
     source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
