@@ -2,7 +2,6 @@ case "$(uname -s)" in
     Darwin)
         # === macOS ===
         eval "$(/opt/homebrew/bin/brew shellenv)"
-        eval "$(pyenv init --path)"
 
         # Setting PATH for Python 3.13
         # The original version is saved in .zprofile.pysave

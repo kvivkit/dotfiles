@@ -51,7 +51,7 @@ if is_mac then
 	config.key_map_preference = "Physical"
 	config.window_decorations = "RESIZE"
 	config.native_macos_fullscreen_mode = true
-	config.font = wezterm.font("JetBrains Mono")
+	config.font = wezterm.font_with_fallback({ "JetBrains Mono", "Symbols Nerd Font Mono" })
 	config.font_size = 20.0
 	config.keys = {
 		-- Разделить экран вертикально (новая панель справа) по Cmd + D
@@ -81,6 +81,47 @@ else
 	config.font_size = 13.0
 end
 
+-- Путь текущей панели для заголовка вкладки (сокращаем длинные пути по сегментам)
+local function tab_path(tab)
+	local cwd = tab and tab.active_pane and tab.active_pane.current_working_dir
+	if not cwd then
+		return " "
+	end
+
+	local path = cwd.file_path or ""
+	if path == "" then
+		return " "
+	end
+
+	-- /Users/koks/... -> ~/...
+	if path == wezterm.home_dir then
+		path = "~"
+	elseif path:sub(1, #wezterm.home_dir + 1) == wezterm.home_dir .. "/" then
+		path = "~" .. path:sub(#wezterm.home_dir + 1)
+	end
+
+	local max_len = 24 -- максимальная длина пути внутри вкладки
+	if #path <= max_len then
+		return " " .. path .. " "
+	end
+
+	-- Если не влезает — оставляем хвост по границам сегментов: …/project/src
+	local segments = {}
+	for seg in path:gmatch("[^/]+") do
+		segments[#segments + 1] = seg
+	end
+	local tail = segments[#segments] or path
+	local i = #segments - 1
+	while i >= 1 and #(segments[i] .. "/" .. tail) + 2 <= max_len do
+		tail = segments[i] .. "/" .. tail
+		i = i - 1
+	end
+	if i >= 1 then
+		tail = "…/" .. tail
+	end
+	return " " .. tail .. " "
+end
+
 -- PLUGINS --
 -- Tabline plugin
 local tabline = wezterm.plugin.require("https://github.com/michaelbrusegard/tabline.wez")
@@ -90,16 +131,30 @@ local tabline_config = {
 		theme = "Tokyo Night", -- Укажите название вашей темы
 		icons_enabled = true,
 	},
+	sections = {
+		-- иконка запущенного во вкладке приложения + путь
+		tab_active = {
+			"index",
+			{ "process", icons_only = true, padding = { left = 1, right = 0 } },
+			tab_path,
+			{ "zoomed", padding = 0 },
+		},
+		tab_inactive = {
+			"index",
+			{ "process", icons_only = true, padding = { left = 1, right = 0 } },
+			tab_path,
+		},
+	},
 }
 if is_mac then
-	tabline_config.sections = {
-		-- Вставляем функцию как элемент таблицы в секцию Z (правый край)
-		tabline_z = { "domain", get_keyboard_layout },
-	}
+	-- Вставляем функцию как элемент таблицы в секцию Z (правый край)
+	tabline_config.sections.tabline_z = { "domain", get_keyboard_layout }
 end
 
 tabline.setup(tabline_config)
 tabline.apply_to_config(config)
+-- Путь во вкладке шире дефолтных 32 символов плагина
+config.tab_max_width = 44
 -- /Tabline plugin
 
 -- Finally, return the configuration to wezterm:
