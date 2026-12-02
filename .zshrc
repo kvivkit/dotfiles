@@ -31,6 +31,8 @@ case "$OSTYPE" in
     export CPPFLAGS="-I/opt/homebrew/Cellar/unixodbc/2.3.12/include:$CPPFLAGS" 
     export LDFLAGS="-L/opt/homebrew/opt/libffi/lib:$LDFLAGS"
     export LDFLAGS="-L/opt/homebrew/Cellar/unixodbc/2.3.12/lib:$LDFLAGS"
+    export KUBECONFIG="$HOME/.kube/config"
+    export K9S_CONFIG_DIR="$HOME/.config/k9s/"
     export PATH="/opt/homebrew/opt/openssl@3.3/bin:$PATH"
     export PATH="/usr/local/opt/libpq/bin:$PATH"
     export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
@@ -43,6 +45,11 @@ case "$OSTYPE" in
     alias makemigrations='uv run --env-file=.env python manage.py makemigrations'
     alias migrate='uv run --env-file=.env python manage.py migrate'
     alias celeryworker='uv run --env-file=.env celery -A libs.celery worker --pool=threads'
+
+    # k9s per-cluster shortcuts (контексты в ~/.kube/config)
+    alias kdev='k9s --context osago-dev-4'
+    alias kstage='k9s --context osago-stage-2'
+    alias kprod='k9s --context osago-prod-1'
 
     source $(brew --prefix)/share/powerlevel10k/powerlevel10k.zsh-theme
     # Use autosuggestion
@@ -75,6 +82,8 @@ case "$OSTYPE" in
 
     # It must be in the end of .zshrc
     # eval "$(starship init zsh)"
+    
+    ## AI бля
 
     # opencode
     export PATH=/Users/koks/.opencode/bin:$PATH
