@@ -18,8 +18,9 @@ vim.opt.rtp:prepend(lazypath)
 -- Setup lazy.nvim
 require("lazy").setup({
 	require("plugins.ui"),
+	require("plugins.explore"),
 	--require("core.snacks"),
-	require("plugins.editor"),
+	require("plugins.edit"),
 	require("plugins.tools"),
 	require("plugins.coding"),
 	require("plugins.debug"),

@@ -14,7 +14,7 @@ return {
 				always_show_bufferline = true,
 				offsets = {
 					{
-						filetype = "neo-tree", --"snacks_layout_box"
+						filetype = "snacks_layout_box",
 						text = "File explorer", -- Текст, который будет виден сверху
 						text_align = "center", -- Выравнивание текста ("left", "center", "right")
 						highlight = "Directory",
