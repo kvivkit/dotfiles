@@ -2,7 +2,7 @@
 local wezterm = require("wezterm")
 
 -- Функция определения текущей раскладки для macOS
-local function get_keyboard_layout()
+local function get_keyboard_layout_mac()
 	-- Запуск утилиты issw (/opt/homebrew/bin/issw для Apple Silicon)
 	local success, stdout, _ = wezterm.run_child_process({ "/usr/local/bin/issw" })
 
@@ -18,6 +18,29 @@ local function get_keyboard_layout()
 		end
 	end
 	return " -- " -- На случай ошибки или другой раскладки
+end
+
+local function get_keyboard_layout_linux()
+	-- Обращаемся к демону раскладок KDE через D-Bus
+	local success, stdout, _ = wezterm.run_child_process({
+		"qdbus6",
+		"org.kde.keyboard",
+		"/Layouts",
+		"org.kde.KeyboardLayouts.getLayout",
+	})
+
+	if success and stdout then
+		-- Убираем пробелы и приводим к нижнему регистру (вывод обычно: "ru" или "us")
+		local layout = stdout:gsub("%s+", ""):lower()
+
+		if layout == "1" then
+			return "RU"
+		elseif layout == "0" or layout == "en" then
+			return "EN"
+		end
+	end
+
+	return "--"
 end
 
 local config = wezterm.config_builder()
@@ -148,7 +171,9 @@ local tabline_config = {
 }
 if is_mac then
 	-- Вставляем функцию как элемент таблицы в секцию Z (правый край)
-	tabline_config.sections.tabline_z = { "domain", get_keyboard_layout }
+	tabline_config.sections.tabline_z = { "domain", get_keyboard_layout_mac }
+elseif is_linux then
+	tabline_config.sections.tabline_z = { "domain", get_keyboard_layout_linux }
 end
 
 tabline.setup(tabline_config)
