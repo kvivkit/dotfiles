@@ -44,17 +44,42 @@ opt.smartcase = true
 
 -- Отключение автоматического добавления комментариев на новой строке
 vim.api.nvim_create_autocmd("BufEnter", {
-	callback = function()
-		vim.opt.formatoptions:remove({ "c", "r", "o" })
-	end,
+  callback = function() vim.opt.formatoptions:remove({ "c", "r", "o" }) end,
 })
 
-local macos_issw_group = vim.api.nvim_create_augroup("MacosIsswSelect", { clear = true })
+local sysname = vim.uv.os_uname().sysname
 
-vim.api.nvim_create_autocmd({ "InsertLeave", "CmdlineLeave" }, {
-	group = macos_issw_group,
-	callback = function()
-		-- Подставьте сюда ID вашей английской раскладки, полученный из команды issw
-		vim.fn.jobstart({ "issw", "com.apple.keylayout.ABC" })
-	end,
-})
+if sysname == "Darwin" then
+  -- Настройки для macOS
+  local macos_issw_group = vim.api.nvim_create_augroup("MacosIsswSelect", { clear = true })
+
+  vim.api.nvim_create_autocmd({ "InsertLeave", "CmdlineLeave" }, {
+    group = macos_issw_group,
+    callback = function()
+      -- Подставьте сюда ID вашей английской раскладки, полученный из команды issw
+      vim.fn.jobstart({ "issw", "com.apple.keylayout.ABC" })
+    end,
+  })
+elseif sysname == "Linux" then
+  -- Настройки для Linux
+  -- Проверяем, что мы в KDE (есть утилита qdbus или qdbus6)
+  local qdbus_cmd = vim.fn.executable("qdbus6") == 1 and "qdbus6"
+    or (vim.fn.executable("qdbus") == 1 and "qdbus" or nil)
+
+  if qdbus_cmd then
+    local kde_group = vim.api.nvim_create_augroup("KdeLayoutSwitch", { clear = true })
+    vim.api.nvim_create_autocmd({ "InsertLeave", "CmdlineLeave" }, {
+      group = kde_group,
+      callback = function()
+        -- Индекс 0 переключает на первую раскладку в списке (обычно English)
+        vim.fn.jobstart({
+          qdbus_cmd,
+          "org.kde.keyboard",
+          "/Layouts",
+          "org.kde.KeyboardLayouts.setLayout",
+          "0",
+        })
+      end,
+    })
+  end
+end
